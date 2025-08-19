@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}{{ website.name }} - WebSpy{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>{{ website.name }}</h1>
+        <p class="text-muted">{{ website.domain }}</p>
+        {% if website.description %}
+        <p>{{ website.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-12">
+        <a href="{{ url_for('edit_website', website_id=website.id) }}" class="btn btn-warning">编辑</a>
+        <form action="{{ url_for('analyze_website', website_id=website.id) }}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-success">立即分析</button>
+        </form>
+        <a href="{{ url_for('list_websites') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>搜索结果趋势</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="searchTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>网站信息</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">状态</dt>
+                    <dd class="col-sm-8">
+                        {% if website.is_active %}
+                            <span class="badge bg-success">活跃</span>
+                        {% else %}
+                            <span class="badge bg-secondary">停用</span>
+                        {% endif %}
+                    </dd>
+                    
+                    <dt class="col-sm-4">创建时间</dt>
+                    <dd class="col-sm-8">{{ website.created_at }}</dd>
+                    
+                    <dt class="col-sm-4">更新时间</dt>
+                    <dd class="col-sm-8">{{ website.updated_at }}</dd>
+                    
+                    <dt class="col-sm-4">总分析次数</dt>
+                    <dd class="col-sm-8">{{ search_results|length }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <ul class="nav nav-tabs" id="detailTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="summaries-tab" data-bs-toggle="tab" data-bs-target="#summaries" type="button">
+                    分析总结
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="search-results-tab" data-bs-toggle="tab" data-bs-target="#search-results" type="button">
+                    搜索结果
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="logs-tab" data-bs-toggle="tab" data-bs-target="#logs" type="button">
+                    操作日志
+                </button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="detailTabsContent">
+            <div class="tab-pane fade show active" id="summaries" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        {% if summaries %}
+                            {% for summary in summaries %}
+                            <div class="mb-4 p-3 border rounded">
+                                <h6>{{ summary.summary_date }} - 模型: {{ summary.model_used }}</h6>
+                                <div class="summary-content" style="white-space: pre-wrap;">{{ summary.summary_text }}</div>
+                                <small class="text-muted">生成时间: {{ summary.created_at }}</small>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p>暂无分析总结</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="search-results" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>日期</th>
+                                        <th>搜索结果数</th>
+                                        <th>创建时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in search_results %}
+                                    <tr>
+                                        <td>{{ result.search_date }}</td>
+                                        <td>{{ result.total_results }}</td>
+                                        <td>{{ result.created_at }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="logs" role="tabpanel">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>操作</th>
+                                        <th>状态</th>
+                                        <th>消息</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in logs %}
+                                    <tr>
+                                        <td>{{ log.created_at }}</td>
+                                        <td>{{ log.action }}</td>
+                                        <td>
+                                            {% if log.status == 'success' %}
+                                                <span class="badge bg-success">成功</span>
+                                            {% elif log.status == 'failed' %}
+                                                <span class="badge bg-danger">失败</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ log.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ log.message or '-' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Prepare data for chart
+    const searchData = {{ search_results|tojson }};
+    const labels = searchData.map(item => item.search_date);
+    const data = searchData.map(item => item.total_results);
+    
+    // Create chart
+    const ctx = document.getElementById('searchTrendChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: '搜索结果数',
+                data: data,
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

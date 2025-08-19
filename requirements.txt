@@ -1,0 +1,23 @@
+# WebSpy Requirements
+
+# Flask and Web Framework
+Flask==2.3.3
+Flask-CORS==4.0.0
+
+# HTTP Client
+requests==2.31.0
+
+# Task Scheduling
+schedule==1.2.0
+
+# HTML Parsing (optional, for better search result parsing)
+beautifulsoup4==4.12.2
+
+# Database (SQLite is included in Python standard library)
+# No additional packages needed for SQLite
+
+# Logging and Development
+python-dotenv==1.0.0
+
+# Optional: For better datetime handling
+python-dateutil==2.8.2

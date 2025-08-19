@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}网站管理 - WebSpy{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>网站管理</h1>
+        <a href="{{ url_for('add_website') }}" class="btn btn-primary mb-3">添加新网站</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>域名</th>
+                                <th>名称</th>
+                                <th>描述</th>
+                                <th>状态</th>
+                                <th>最后分析</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for website in websites %}
+                            <tr>
+                                <td>{{ website.id }}</td>
+                                <td>{{ website.domain }}</td>
+                                <td>{{ website.name }}</td>
+                                <td>{{ website.description or '-' }}</td>
+                                <td>
+                                    {% if website.is_active %}
+                                        <span class="badge bg-success">活跃</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">停用</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if website.latest_summary %}
+                                        {{ website.latest_summary.summary_date }}
+                                    {% else %}
+                                        未分析
+                                    {% endif %}
+                                </td>
+                                <td>{{ website.created_at }}</td>
+                                <td>
+                                    <a href="{{ url_for('view_website', website_id=website.id) }}" class="btn btn-sm btn-info">查看</a>
+                                    <a href="{{ url_for('edit_website', website_id=website.id) }}" class="btn btn-sm btn-warning">编辑</a>
+                                    <form action="{{ url_for('analyze_website', website_id=website.id) }}" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-success">分析</button>
+                                    </form>
+                                    <form action="{{ url_for('delete_website', website_id=website.id) }}" method="post" style="display:inline;" onsubmit="return confirm('确定要删除这个网站吗？');">
+                                        <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

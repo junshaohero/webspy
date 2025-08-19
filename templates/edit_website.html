@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}编辑网站 - WebSpy{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <h1>编辑网站</h1>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="domain" class="form-label">域名</label>
+                        <input type="text" class="form-control" id="domain" value="{{ website.domain }}" disabled>
+                        <div class="form-text">域名不可修改</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">网站名称</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ website.name }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ website.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="is_active" name="is_active" 
+                               {% if website.is_active %}checked{% endif %}>
+                        <label class="form-check-label" for="is_active">
+                            激活状态（取消勾选将停止自动分析）
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">保存更改</button>
+                    <a href="{{ url_for('view_website', website_id=website.id) }}" class="btn btn-secondary">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

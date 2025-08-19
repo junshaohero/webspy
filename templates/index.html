@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}仪表板 - WebSpy{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>仪表板</h1>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">活跃网站</h5>
+                <h2 class="card-text">{{ stats.active_websites }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">今日搜索</h5>
+                <h2 class="card-text">{{ stats.searches_today }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">今日总结</h5>
+                <h2 class="card-text">{{ stats.summaries_today }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">本周分析</h5>
+                <h2 class="card-text">{{ stats.websites_analyzed_week }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>调度器状态</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>状态:</strong> 
+                    {% if scheduler.is_running %}
+                        <span class="badge bg-success">运行中</span>
+                    {% else %}
+                        <span class="badge bg-danger">已停止</span>
+                    {% endif %}
+                </p>
+                <p><strong>下次运行时间:</strong> {{ scheduler.next_run or '未设置' }}</p>
+                <p><strong>计划时间:</strong> 每日 {{ scheduler.schedule_time }}</p>
+                
+                <div class="mt-3">
+                    {% if scheduler.is_running %}
+                        <form action="{{ url_for('stop_scheduler') }}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-danger btn-sm">停止调度器</button>
+                        </form>
+                    {% else %}
+                        <form action="{{ url_for('start_scheduler') }}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-success btn-sm">启动调度器</button>
+                        </form>
+                    {% endif %}
+                    
+                    <form action="{{ url_for('analyze_all') }}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-primary btn-sm">立即分析所有网站</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>活跃网站列表</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>域名</th>
+                                <th>名称</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for website in websites[:5] %}
+                            <tr>
+                                <td>{{ website.domain }}</td>
+                                <td>{{ website.name }}</td>
+                                <td>
+                                    <a href="{{ url_for('view_website', website_id=website.id) }}" class="btn btn-sm btn-outline-primary">查看</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if websites|length > 5 %}
+                    <a href="{{ url_for('list_websites') }}" class="btn btn-sm btn-link">查看全部 ({{ websites|length }})</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>最近日志</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>网站</th>
+                                <th>操作</th>
+                                <th>状态</th>
+                                <th>消息</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.created_at }}</td>
+                                <td>{{ log.domain }}</td>
+                                <td>{{ log.action }}</td>
+                                <td>
+                                    {% if log.status == 'success' %}
+                                        <span class="badge bg-success">成功</span>
+                                    {% elif log.status == 'failed' %}
+                                        <span class="badge bg-danger">失败</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ log.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ log.message or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <a href="{{ url_for('view_logs') }}" class="btn btn-sm btn-link">查看更多日志</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
